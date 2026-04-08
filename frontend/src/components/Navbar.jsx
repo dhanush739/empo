@@ -1,11 +1,13 @@
 import React from 'react';
 import { Bell, Moon, Sun, User as UserIcon } from 'lucide-react';
 
-const Navbar = ({ theme, toggleTheme, role }) => {
+const Navbar = ({ theme, toggleTheme, role, userName }) => {
+  const firstName = userName ? userName.split(' ')[0] : (role === 'Manager' ? 'Sarah' : 'Alex');
+  
   return (
     <header style={styles.header}>
       <div>
-        <h1 style={{ fontSize: '1.25rem', margin: 0 }}>Welcome back, {role === 'Manager' ? 'Sarah' : 'Alex'} 👋</h1>
+        <h1 style={{ fontSize: '1.25rem', margin: 0 }}>Welcome back, {firstName} 👋</h1>
         <p style={{ margin: 0, fontSize: '0.875rem' }}>Here is what's happening with your career today.</p>
       </div>
 
@@ -22,7 +24,7 @@ const Navbar = ({ theme, toggleTheme, role }) => {
             <UserIcon size={20} />
           </div>
           <div style={styles.profileInfo}>
-            <span style={{ fontWeight: '600', fontSize: '0.875rem' }}>{role === 'Manager' ? 'Sarah Jenkins' : 'Alex Doe'}</span>
+            <span style={{ fontWeight: '600', fontSize: '0.875rem' }}>{userName || (role === 'Manager' ? 'Sarah Jenkins' : 'Alex Doe')}</span>
             <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{role}</span>
           </div>
         </div>

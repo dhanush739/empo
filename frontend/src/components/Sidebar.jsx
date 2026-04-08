@@ -1,13 +1,13 @@
 import React from 'react';
 import { NavLink } from 'react-router-dom';
-import { LayoutDashboard, Briefcase, TrendingUp, Settings, Users } from 'lucide-react';
+import { LayoutDashboard, Briefcase, TrendingUp, BarChart3, Settings, Users } from 'lucide-react';
 
 const Sidebar = ({ role, setRole }) => {
   const navItems = [
     { name: 'Dashboard', path: '/', icon: <LayoutDashboard size={20} /> },
     { name: 'Marketplace', path: '/marketplace', icon: <Briefcase size={20} /> },
+    { name: 'Skill Gap Analysis', path: '/skills', icon: <BarChart3 size={20} /> },
     { name: 'Career Growth', path: '/career', icon: <TrendingUp size={20} /> },
-    { name: 'Settings', path: '/settings', icon: <Settings size={20} /> },
   ];
 
   return (

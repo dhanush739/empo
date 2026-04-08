@@ -1,15 +1,49 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import axios from 'axios';
 import ProjectCard from '../components/ProjectCard';
+
+const API_BASE = "http://localhost:5000/api";
 
 const Marketplace = ({ role }) => {
   const [filter, setFilter] = useState('All');
+  const [jobs, setJobs] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
 
-  const projects = [
-    { id: 1, title: 'Global UI System Revamp', dept: 'Engineering', duration: '3 months', skills: ['React', 'CSS'], match: 92 },
-    { id: 2, title: 'Customer Portal Backend', dept: 'Engineering', duration: '6 months', skills: ['Node.js', 'MongoDB'], match: 85 },
-    { id: 3, title: 'AI Recommendation Engine', dept: 'Data Science', duration: '4 months', skills: ['Python', 'Machine Learning'], match: 45 },
-    { id: 4, title: 'Marketing Site Redesign', dept: 'Design', duration: '2 months', skills: ['UI/UX', 'Figma'], match: 78 },
-  ];
+  useEffect(() => {
+    const fetchJobs = async () => {
+      setLoading(true);
+      try {
+        const userId = role === 'Manager' ? 'u3' : 'u1';
+        const res = await axios.get(`${API_BASE}/jobs?userId=${userId}`);
+        
+        // Map backend job data to ProjectCard format
+        const mappedJobs = res.data.map(job => ({
+          id: job.id,
+          title: job.title,
+          dept: job.department,
+          duration: job.openPositions + " positions",
+          skills: job.requiredSkills || [],
+          match: job.matchPercent,
+          salary: job.salaryRange
+        }));
+        
+        setJobs(mappedJobs);
+        setLoading(false);
+      } catch (err) {
+        console.error("Error fetching jobs:", err);
+        setError("Failed to load project marketplace.");
+        setLoading(false);
+      }
+    };
+
+    fetchJobs();
+  }, [role]);
+
+  const departments = ['All', ...new Set(jobs.map(j => j.dept))];
+
+  if (loading) return <div className="animate-fade-in"><p>Scanning internal marketplace...</p></div>;
+  if (error) return <div className="animate-fade-in"><p style={{ color: '#ef4444' }}>{error}</p></div>;
 
   return (
     <div className="animate-fade-in">
@@ -20,12 +54,13 @@ const Marketplace = ({ role }) => {
         )}
       </div>
 
-      <div style={{ display: 'flex', gap: '1rem', marginBottom: '2rem' }}>
-        {['All', 'Engineering', 'Data Science', 'Design'].map(cat => (
+      <div style={{ display: 'flex', gap: '1rem', marginBottom: '2rem', overflowX: 'auto', paddingBottom: '0.5rem' }}>
+        {departments.map(cat => (
           <button 
             key={cat}
             onClick={() => setFilter(cat)}
             className={filter === cat ? 'btn btn-primary' : 'btn btn-outline'}
+            style={{ whiteSpace: 'nowrap' }}
           >
             {cat}
           </button>
@@ -33,7 +68,7 @@ const Marketplace = ({ role }) => {
       </div>
 
       <div className="grid grid-cols-2">
-        {projects
+        {jobs
           .filter(p => filter === 'All' || p.dept === filter)
           .map(project => (
             <ProjectCard key={project.id} project={project} role={role} />

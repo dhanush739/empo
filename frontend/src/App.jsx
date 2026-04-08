@@ -1,31 +1,57 @@
-import React, { useState } from 'react';
-import { BrowserRouter as Router, Routes, Route, Link } from 'react-router-dom';
+import React, { useState, useEffect } from 'react';
+import { Routes, Route } from 'react-router-dom';
+import axios from 'axios';
+import Sidebar from './components/Sidebar';
+import Navbar from './components/Navbar';
 import Dashboard from './pages/Dashboard';
-import Marketplace from './pages/Marketplace'; // Represents Job Opportunities
+import Marketplace from './pages/Marketplace';
 import SkillGap from './pages/SkillGap';
+import CareerGrowth from './pages/CareerGrowth';
+
+const API_BASE = "http://localhost:5000/api";
 
 function App() {
   const [role, setRole] = useState('Employee');
+  const [user, setUser] = useState(null);
+  const [theme, setTheme] = useState('light');
+
+  const toggleTheme = () => {
+    setTheme(prev => (prev === 'light' ? 'dark' : 'light'));
+  };
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', theme);
+  }, [theme]);
+
+  // Fetch current user when role changes
+  useEffect(() => {
+    const fetchUser = async () => {
+      try {
+        const userId = role === 'Manager' ? 'u3' : 'u1';
+        const res = await axios.get(`${API_BASE}/user/profile?userId=${userId}`);
+        setUser(res.data);
+      } catch (err) {
+        console.error("Error fetching user profile:", err);
+      }
+    };
+    fetchUser();
+  }, [role]);
 
   return (
-    <Router>
-      <div style={{ fontFamily: 'system-ui, sans-serif' }}>
-        <nav style={{ padding: '1rem', background: '#2563eb', color: 'white', display: 'flex', gap: '1rem' }}>
-          <h2 style={{ margin: 0, paddingRight: '2rem' }}>AI Career Platform</h2>
-          <Link to="/" style={{ color: 'white', textDecoration: 'none' }}>Dashboard</Link>
-          <Link to="/skills" style={{ color: 'white', textDecoration: 'none' }}>Skill Gap Analysis</Link>
-          <Link to="/jobs" style={{ color: 'white', textDecoration: 'none' }}>Job Market</Link>
-        </nav>
-        
-        <main style={{ padding: '2rem' }}>
+    <div className="app-container">
+      <Sidebar role={role} setRole={setRole} />
+      <div className="main-content">
+        <Navbar theme={theme} toggleTheme={toggleTheme} role={role} userName={user?.name} />
+        <div className="page-content">
           <Routes>
             <Route path="/" element={<Dashboard role={role} />} />
-            <Route path="/jobs" element={<Marketplace role={role} />} />
+            <Route path="/marketplace" element={<Marketplace role={role} />} />
             <Route path="/skills" element={<SkillGap />} />
+            <Route path="/career" element={<CareerGrowth />} />
           </Routes>
-        </main>
+        </div>
       </div>
-    </Router>
+    </div>
   );
 }
 
