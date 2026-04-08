@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'recharts';
 
 const data = [
@@ -10,10 +10,38 @@ const data = [
 ];
 
 const Dashboard = ({ role }) => {
+  const [backendMessage, setBackendMessage] = useState('');
+  const [errorStatus, setErrorStatus] = useState('');
+
+  const checkBackend = async () => {
+    try {
+      setErrorStatus('');
+      setBackendMessage('Loading...');
+      const response = await fetch("http://localhost:5000/api/test");
+      if (!response.ok) {
+        throw new Error('Network error');
+      }
+      const data = await response.json();
+      console.log('API Response:', data);
+      setBackendMessage(data.message);
+    } catch (error) {
+      console.error('API Error:', error);
+      setErrorStatus('Failed to connect to backend.');
+      setBackendMessage('');
+    }
+  };
+
   if (role === 'Manager') {
     return (
       <div className="animate-fade-in">
-        <h2>Manager Dashboard</h2>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
+          <h2>Manager Dashboard</h2>
+          <div style={{ display: 'flex', gap: '1rem', alignItems: 'center' }}>
+            {errorStatus && <span style={{ color: 'red', fontSize: '0.875rem' }}>{errorStatus}</span>}
+            {backendMessage && <span style={{ color: '#10b981', fontSize: '0.875rem' }}>{backendMessage}</span>}
+            <button className="btn btn-primary" onClick={checkBackend}>Check Backend</button>
+          </div>
+        </div>
         <div className="grid grid-cols-3">
           <div className="card">
             <h3>Active Projects</h3>
@@ -39,7 +67,12 @@ const Dashboard = ({ role }) => {
     <div className="animate-fade-in">
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
         <h2>Employee Overview</h2>
-        <div className="badge" style={{ padding: '0.5rem 1rem', fontSize: '0.875rem' }}>Level: Mid-Senior Engineer</div>
+        <div style={{ display: 'flex', gap: '1rem', alignItems: 'center' }}>
+          {errorStatus && <span style={{ color: 'red', fontSize: '0.875rem' }}>{errorStatus}</span>}
+          {backendMessage && <span style={{ color: '#10b981', fontSize: '0.875rem' }}>{backendMessage}</span>}
+          <button className="btn btn-primary" onClick={checkBackend}>Check Backend</button>
+          <div className="badge" style={{ padding: '0.5rem 1rem', fontSize: '0.875rem' }}>Level: Mid-Senior Engineer</div>
+        </div>
       </div>
 
       <div className="grid grid-cols-2" style={{ marginBottom: '2rem' }}>
